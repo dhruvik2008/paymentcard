@@ -5317,6 +5317,8 @@ window.handleAuthSubmit = (e) => {
 
                     if (window.CardSession) {
                         window.CardSession.clearAccountCache(email);
+                        window.CardSession.navigateWithAccount(email);
+                        return;
                     }
 
                     hideAuthScreen();
@@ -5336,6 +5338,8 @@ window.handleAuthSubmit = (e) => {
 
                 if (window.CardSession) {
                     window.CardSession.clearAccountCache(email);
+                    window.CardSession.navigateWithAccount(email);
+                    return;
                 }
 
                 hideAuthScreen();
