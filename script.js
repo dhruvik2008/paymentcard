@@ -12,6 +12,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (welcomeHeader) {
         welcomeHeader.textContent = `Welcome back, ${loggedInEmail}!`;
     }
+    const headerAccountEmail = document.getElementById('headerAccountEmail');
+    if (headerAccountEmail) {
+        headerAccountEmail.textContent = loggedInEmail;
+    }
 
     const addCustomerBtn = document.getElementById('addCustomerBtn');
     const addCustomerDrawer = document.getElementById('addCustomerDrawer');
@@ -5311,12 +5315,9 @@ window.handleAuthSubmit = (e) => {
                     localStorage.setItem('cardbills_auth_user', 'true');
                     localStorage.setItem('cardbills_logged_in_user_email', email);
 
-                    // Clear any previous local storage keys for other users
-                    const SYNC_KEYS = ['cardbills_customers', 'cardbills_transactions', 'cardbills_ledger_entries', 'cardbills_portals', 'cardbills_pdf_settings', 'cardbills_expenses', 'cardbills_extra_profit', 'cardbills_udhar'];
-                    SYNC_KEYS.forEach(k => {
-                        localStorage.removeItem(k);
-                        localStorage.removeItem('cardbills_firebase_synced_' + k);
-                    });
+                    if (window.CardSession) {
+                        window.CardSession.clearAccountCache(email);
+                    }
 
                     hideAuthScreen();
                     location.reload();
@@ -5333,12 +5334,9 @@ window.handleAuthSubmit = (e) => {
                 localStorage.setItem('cardbills_auth_user', 'true');
                 localStorage.setItem('cardbills_logged_in_user_email', email);
 
-                // Clear local storage for a fresh sync
-                const SYNC_KEYS = ['cardbills_customers', 'cardbills_transactions', 'cardbills_ledger_entries', 'cardbills_portals', 'cardbills_pdf_settings', 'cardbills_expenses', 'cardbills_extra_profit', 'cardbills_udhar'];
-                SYNC_KEYS.forEach(k => {
-                    localStorage.removeItem(k);
-                    localStorage.removeItem('cardbills_firebase_synced_' + k);
-                });
+                if (window.CardSession) {
+                    window.CardSession.clearAccountCache(email);
+                }
 
                 hideAuthScreen();
                 location.reload();
@@ -5389,15 +5387,143 @@ function hideAuthScreen() {
 }
 
 window.handleSignOut = () => {
+    if (window.CardSession) {
+        window.CardSession.signOutCurrentAccount();
+        return;
+    }
     localStorage.removeItem('cardbills_auth_user');
     localStorage.removeItem('cardbills_logged_in_user_email');
-    const SYNC_KEYS = ['cardbills_customers', 'cardbills_transactions', 'cardbills_ledger_entries', 'cardbills_portals', 'cardbills_pdf_settings', 'cardbills_expenses', 'cardbills_extra_profit', 'cardbills_udhar'];
-    SYNC_KEYS.forEach(k => {
-        localStorage.removeItem(k);
-        localStorage.removeItem('cardbills_firebase_synced_' + k);
-    });
     location.reload();
 };
+
+/* =========================================
+   Multi-Account & Multi-Tab UI Helpers
+   ========================================= */
+function escapeHtmlAcc(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+window.renderSavedAccountsInAuthScreen = () => {
+    const container = document.getElementById('savedAccountsSection');
+    if (!container || !window.CardSession) return;
+
+    const emailInput = document.getElementById('authEmail');
+    if (emailInput && window.__prefillAuthEmail && !emailInput.value) {
+        emailInput.value = window.__prefillAuthEmail;
+    }
+
+    const accounts = window.CardSession.getSavedAccounts();
+    if (!accounts || accounts.length === 0) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        return;
+    }
+
+    const cardsHtml = accounts.map(acc => {
+        const safeEmail = escapeHtmlAcc(acc.email);
+        const initial = safeEmail.charAt(0).toUpperCase() || 'U';
+        const jsEmail = JSON.stringify(acc.email);
+        return `
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,0.85); border: 1.5px solid rgba(255,255,255,0.95); border-radius: 14px; padding: 10px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+            <button type="button" onclick='window.CardSession.switchToAccount(${jsEmail})'
+              style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: transparent; border: none; padding: 0; cursor: pointer; text-align: left;">
+              <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #4338ca, #6366f1); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; flex-shrink: 0;">${initial}</div>
+              <div style="min-width: 0; flex: 1;">
+                <div style="font-size: 0.9rem; font-weight: 700; color: #1e1b4b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${safeEmail}</div>
+                <div style="font-size: 0.72rem; color: #4f46e5; font-weight: 600;">Click to open in this tab</div>
+              </div>
+            </button>
+            <button type="button" title="Forget account from quick list" onclick='window.removeSavedAccountFromAuth(${jsEmail})'
+              style="width: 26px; height: 26px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; font-weight: 700; cursor: pointer; flex-shrink: 0;">&times;</button>
+          </div>
+        `;
+    }).join('');
+
+    container.style.display = 'block';
+    container.innerHTML = `
+      <div style="font-size: 0.8rem; font-weight: 700; color: #1e1b4b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">Saved Accounts (Quick Open)</div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">${cardsHtml}</div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 16px;">
+        <div style="flex: 1; height: 1px; background: rgba(30,27,75,0.2);"></div>
+        <span style="font-size: 0.78rem; font-weight: 700; color: #334155;">or sign in with another ID</span>
+        <div style="flex: 1; height: 1px; background: rgba(30,27,75,0.2);"></div>
+      </div>
+    `;
+};
+
+window.removeSavedAccountFromAuth = (email) => {
+    if (!window.CardSession) return;
+    window.CardSession.removeSavedAccount(email);
+    window.renderSavedAccountsInAuthScreen();
+};
+
+window.openNewAccountTab = (targetEmail) => {
+    if (window.CardSession) {
+        window.CardSession.openNewAccountTab(targetEmail);
+    }
+};
+
+window.switchToNewAuthInTab = () => {
+    if (window.CardSession) {
+        window.CardSession.switchTabToAuthScreen();
+    }
+};
+
+window.openAccountSwitcherModal = () => {
+    const modal = document.getElementById('accountSwitcherModal');
+    const body = document.getElementById('accountSwitcherBody');
+    if (!modal || !body || !window.CardSession) return;
+
+    const activeEmail = window.CardSession.getActiveEmail();
+    const accounts = window.CardSession.getSavedAccounts();
+
+    if (accounts.length === 0 && activeEmail) {
+        window.CardSession.addSavedAccount(activeEmail);
+    }
+    const list = window.CardSession.getSavedAccounts();
+
+    body.innerHTML = list.map(acc => {
+        const isCurrent = activeEmail && acc.email.toLowerCase() === activeEmail.toLowerCase();
+        const safeEmail = escapeHtmlAcc(acc.email);
+        const initial = safeEmail.charAt(0).toUpperCase() || 'U';
+        const jsEmail = JSON.stringify(acc.email);
+
+        return `
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 12px; border: 1.5px solid ${isCurrent ? '#6366f1' : '#e5e7eb'}; background: ${isCurrent ? '#eef2ff' : '#ffffff'};">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+              <div style="width: 36px; height: 36px; border-radius: 50%; background: ${isCurrent ? '#4f46e5' : '#64748b'}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0;">${initial}</div>
+              <div style="min-width: 0; flex: 1;">
+                <div style="font-size: 0.9rem; font-weight: 700; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${safeEmail}</div>
+                <div style="font-size: 0.75rem; font-weight: 600; color: ${isCurrent ? '#4f46e5' : '#6b7280'};">${isCurrent ? 'Active in this tab' : 'Saved on this browser'}</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px; flex-shrink: 0;">
+              ${isCurrent ? '' : `<button type="button" onclick='window.CardSession.switchToAccount(${jsEmail})' style="background: #4f46e5; color: white; border: none; padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Switch Here</button>`}
+              <button type="button" onclick='window.openNewAccountTab(${jsEmail})' style="background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">New Tab</button>
+            </div>
+          </div>
+        `;
+    }).join('') || '<p style="margin:0; color:#6b7280; font-size:0.9rem;">No saved accounts yet.</p>';
+
+    modal.style.display = 'flex';
+};
+
+window.closeAccountSwitcherModal = () => {
+    const modal = document.getElementById('accountSwitcherModal');
+    if (modal) modal.style.display = 'none';
+};
+
+(function initAccountSwitcherBackdrop() {
+    const modal = document.getElementById('accountSwitcherModal');
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) window.closeAccountSwitcherModal();
+        });
+    }
+    window.renderSavedAccountsInAuthScreen();
+})();
 
 // Sync Firebase Data for global variables
 window.addEventListener('data-synced', (e) => {
