@@ -255,6 +255,7 @@
     }
 
     function switchTabToAuthScreen() {
+        rawSet(EXPLICIT_SIGNOUT_KEY, 'true');
         sessionStorage.removeItem(TAB_EMAIL_KEY);
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
