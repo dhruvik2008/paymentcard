@@ -5491,15 +5491,15 @@ window.openAccountSwitcherModal = () => {
         const jsEmail = JSON.stringify(acc.email);
 
         return `
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 12px; border: 1.5px solid ${isCurrent ? '#6366f1' : '#e5e7eb'}; background: ${isCurrent ? '#eef2ff' : '#ffffff'};">
-            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
-              <div style="width: 36px; height: 36px; border-radius: 50%; background: ${isCurrent ? '#4f46e5' : '#64748b'}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0;">${initial}</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px; border-radius: 12px; border: 1.5px solid ${isCurrent ? '#6366f1' : '#e5e7eb'}; background: ${isCurrent ? '#eef2ff' : '#ffffff'};">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 160px; flex: 1;">
+              <div style="width: 34px; height: 34px; border-radius: 50%; background: ${isCurrent ? '#4f46e5' : '#64748b'}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.88rem; flex-shrink: 0;">${initial}</div>
               <div style="min-width: 0; flex: 1;">
-                <div style="font-size: 0.9rem; font-weight: 700; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${safeEmail}</div>
-                <div style="font-size: 0.75rem; font-weight: 600; color: ${isCurrent ? '#4f46e5' : '#6b7280'};">${isCurrent ? 'Active in this tab' : 'Saved on this browser'}</div>
+                <div style="font-size: 0.88rem; font-weight: 700; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${safeEmail}</div>
+                <div style="font-size: 0.74rem; font-weight: 600; color: ${isCurrent ? '#4f46e5' : '#6b7280'};">${isCurrent ? 'Active in this tab' : 'Saved on this browser'}</div>
               </div>
             </div>
-            <div style="display: flex; gap: 6px; flex-shrink: 0;">
+            <div style="display: flex; gap: 6px; flex-shrink: 0; margin-left: auto;">
               ${isCurrent ? '' : `<button type="button" onclick='window.CardSession.switchToAccount(${jsEmail})' style="background: #4f46e5; color: white; border: none; padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Switch Here</button>`}
               <button type="button" onclick='window.openNewAccountTab(${jsEmail})' style="background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">New Tab</button>
             </div>
