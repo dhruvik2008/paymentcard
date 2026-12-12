@@ -163,13 +163,15 @@
         const savedAccounts = getSavedAccounts();
 
         // 1. Explicitly asked to open a new ID / switch screen / signed out in this tab
-        if (paramAuth === 'new' && handledParam !== 'auth=new') {
-            sessionStorage.removeItem(TAB_EMAIL_KEY);
-            sessionStorage.removeItem(TAB_AUTH_KEY);
-            sessionStorage.setItem(TAB_HANDLED_PARAM_KEY, 'auth=new');
-            sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
+        if (paramAuth === 'new') {
             cleanUrlSearch();
-            return;
+            if (handledParam !== ('auth=new_' + (params ? params.get('_t') || '' : ''))) {
+                sessionStorage.removeItem(TAB_EMAIL_KEY);
+                sessionStorage.removeItem(TAB_AUTH_KEY);
+                sessionStorage.setItem(TAB_HANDLED_PARAM_KEY, 'auth=new_' + (params ? params.get('_t') || '' : ''));
+                sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
+                return;
+            }
         }
 
         // 2. Explicitly opened a specific saved account via ?account=email
@@ -254,24 +256,33 @@
         window.location.reload();
     }
 
+    function navigateToAuthScreen() {
+        const lockScrn = document.getElementById('pinLockScreen');
+        const authScrn = document.getElementById('authScreen');
+        if (lockScrn) lockScrn.style.display = 'none';
+        if (authScrn) authScrn.style.display = 'flex';
+        if (window.location.protocol === 'content:') {
+            window.location.reload();
+            return;
+        }
+        const baseUrl = window.location.href.split('?')[0].split('#')[0];
+        window.location.replace(baseUrl + '?auth=new&_t=' + Date.now());
+    }
+
     function switchTabToAuthScreen() {
         rawSet(EXPLICIT_SIGNOUT_KEY, 'true');
         sessionStorage.removeItem(TAB_EMAIL_KEY);
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
         sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
-        const lockScrn = document.getElementById('pinLockScreen');
-        const authScrn = document.getElementById('authScreen');
-        if (lockScrn) lockScrn.style.display = 'none';
-        if (authScrn) authScrn.style.display = 'flex';
-        window.location.reload();
+        navigateToAuthScreen();
     }
 
     function openNewAccountTab(targetEmail) {
         const baseUrl = window.location.href.split('?')[0].split('#')[0];
         const url = targetEmail
             ? (baseUrl + '?account=' + encodeURIComponent(targetEmail))
-            : (baseUrl + '?auth=new');
+            : (baseUrl + '?auth=new&_t=' + Date.now());
         window.open(url, '_blank');
     }
 
@@ -286,11 +297,7 @@
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
         sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
-        const lockScrn = document.getElementById('pinLockScreen');
-        const authScrn = document.getElementById('authScreen');
-        if (lockScrn) lockScrn.style.display = 'none';
-        if (authScrn) authScrn.style.display = 'flex';
-        window.location.reload();
+        navigateToAuthScreen();
     }
 
     // Patch localStorage methods so all existing app scripts read/write scoped to THIS tab's active account
