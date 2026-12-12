@@ -4,6 +4,7 @@
     const TAB_EMAIL_KEY = 'cardbills_tab_email';
     const TAB_AUTH_KEY = 'cardbills_tab_auth';
     const TAB_HANDLED_PARAM_KEY = 'cardbills_tab_handled_param';
+    const TAB_FORCE_AUTH_KEY = 'cardbills_tab_force_auth';
 
     const SAVED_ACCOUNTS_KEY = 'cardbills_saved_accounts';
     const LAST_ACTIVE_EMAIL_KEY = 'cardbills_last_active_email';
@@ -157,13 +158,15 @@
         const paramAuth = params ? params.get('auth') : null;
         const paramAccount = params ? params.get('account') : null;
         const handledParam = sessionStorage.getItem(TAB_HANDLED_PARAM_KEY);
+        const forceAuth = sessionStorage.getItem(TAB_FORCE_AUTH_KEY) === 'true';
         const savedAccounts = getSavedAccounts();
 
-        // 1. Explicitly asked to open a new ID / switch screen in this tab
+        // 1. Explicitly asked to open a new ID / switch screen / signed out in this tab
         if (paramAuth === 'new' && handledParam !== 'auth=new') {
             sessionStorage.removeItem(TAB_EMAIL_KEY);
             sessionStorage.removeItem(TAB_AUTH_KEY);
             sessionStorage.setItem(TAB_HANDLED_PARAM_KEY, 'auth=new');
+            sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
             cleanUrlSearch();
             return;
         }
@@ -171,6 +174,7 @@
         // 2. Explicitly opened a specific saved account via ?account=email
         if (paramAccount && handledParam !== ('account=' + paramAccount)) {
             sessionStorage.setItem(TAB_HANDLED_PARAM_KEY, 'account=' + paramAccount);
+            sessionStorage.removeItem(TAB_FORCE_AUTH_KEY);
             cleanUrlSearch();
             const matched = savedAccounts.find(a => a.email.toLowerCase() === paramAccount.trim().toLowerCase());
             if (matched) {
@@ -184,6 +188,13 @@
                 window.__prefillAuthEmail = paramAccount.trim();
                 return;
             }
+        }
+
+        // If user signed out or switched to auth screen in this tab, stay on Sign In screen
+        if (forceAuth) {
+            sessionStorage.removeItem(TAB_EMAIL_KEY);
+            sessionStorage.removeItem(TAB_AUTH_KEY);
+            return;
         }
 
         // 3. Existing tab session (e.g. refresh or duplicated tab)
@@ -219,6 +230,7 @@
     function setTabAccount(email) {
         const clean = String(email || '').trim();
         if (!clean) return;
+        sessionStorage.removeItem(TAB_FORCE_AUTH_KEY);
         sessionStorage.setItem(TAB_EMAIL_KEY, clean);
         sessionStorage.setItem(TAB_AUTH_KEY, 'true');
         addSavedAccount(clean);
@@ -239,8 +251,8 @@
         sessionStorage.removeItem(TAB_EMAIL_KEY);
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
-        const baseUrl = window.location.href.split('?')[0].split('#')[0];
-        window.location.href = baseUrl + '?auth=new';
+        sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
+        window.location.reload();
     }
 
     function openNewAccountTab(targetEmail) {
@@ -260,8 +272,8 @@
         sessionStorage.removeItem(TAB_EMAIL_KEY);
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
-        const baseUrl = window.location.href.split('?')[0].split('#')[0];
-        window.location.href = baseUrl + '?auth=new';
+        sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
+        window.location.reload();
     }
 
     // Patch localStorage methods so all existing app scripts read/write scoped to THIS tab's active account
