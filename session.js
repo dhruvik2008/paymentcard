@@ -9,6 +9,7 @@
     const SAVED_ACCOUNTS_KEY = 'cardbills_saved_accounts';
     const LAST_ACTIVE_EMAIL_KEY = 'cardbills_last_active_email';
     const MIGRATED_KEY = 'cardbills_migrated_v2';
+    const EXPLICIT_SIGNOUT_KEY = 'cardbills_explicit_signout';
 
     const DATA_KEYS = [
         'cardbills_customers',
@@ -204,6 +205,11 @@
             return;
         }
 
+        // If user explicitly signed out on this browser (e.g. Phone PWA), do not auto-login
+        if (rawGet(EXPLICIT_SIGNOUT_KEY) === 'true') {
+            return;
+        }
+
         // 4. Fresh tab with no sessionStorage and no URL param:
         // If only 1 account is saved, auto-attach for seamless single-account reopen.
         // If 2+ accounts are saved, leave unauthenticated so user can pick which ID this tab should open.
@@ -230,6 +236,7 @@
     function setTabAccount(email) {
         const clean = String(email || '').trim();
         if (!clean) return;
+        rawRemove(EXPLICIT_SIGNOUT_KEY);
         sessionStorage.removeItem(TAB_FORCE_AUTH_KEY);
         sessionStorage.setItem(TAB_EMAIL_KEY, clean);
         sessionStorage.setItem(TAB_AUTH_KEY, 'true');
@@ -252,6 +259,10 @@
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
         sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
+        const lockScrn = document.getElementById('pinLockScreen');
+        const authScrn = document.getElementById('authScreen');
+        if (lockScrn) lockScrn.style.display = 'none';
+        if (authScrn) authScrn.style.display = 'flex';
         window.location.reload();
     }
 
@@ -269,10 +280,15 @@
             clearAccountCache(currentEmail);
             removeSavedAccount(currentEmail);
         }
+        rawSet(EXPLICIT_SIGNOUT_KEY, 'true');
         sessionStorage.removeItem(TAB_EMAIL_KEY);
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
         sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
+        const lockScrn = document.getElementById('pinLockScreen');
+        const authScrn = document.getElementById('authScreen');
+        if (lockScrn) lockScrn.style.display = 'none';
+        if (authScrn) authScrn.style.display = 'flex';
         window.location.reload();
     }
 
