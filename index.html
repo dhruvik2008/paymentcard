@@ -336,7 +336,7 @@
   </style>
 
 
-  <script src="session.js?v=1"></script>
+  <script src="session.js?v=2"></script>
   <script>
     // Auth & PIN Initialization Logic (Salted Hashing for Anti-Leak Protection)
     (function () {
@@ -383,12 +383,16 @@
       }
 
       if (!isAuthUser) {
-        // Not logged in -> Show Auth Screen
-        authScreen.style.display = 'flex';
+        // Not logged in -> Show Auth Screen (never PIN lock)
+        if (lockScreen) lockScreen.style.display = 'none';
+        if (authScreen) authScreen.style.display = 'flex';
       } else if (pinEnabled && savedPin) {
         // Logged in AND PIN enabled -> Show PIN lock
-        lockScreen.style.display = 'flex';
-        lockScreen.style.flexDirection = 'column';
+        if (authScreen) authScreen.style.display = 'none';
+        if (lockScreen) {
+          lockScreen.style.display = 'flex';
+          lockScreen.style.flexDirection = 'column';
+        }
       }
 
       let enteredPin = '';
@@ -4663,7 +4667,7 @@
   <script src="firebase.js"></script>
   <script src="sync.js?v=29"></script>
   <script src="reports_logic.js?v=30"></script>
-  <script src="script.js?v=33"></script>
+  <script src="script.js?v=34"></script>
 </body>
 
 </html>
