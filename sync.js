@@ -124,3 +124,16 @@ if (window.firebaseDB) {
 } else {
     window.addEventListener('firebase-ready', startSync);
 }
+
+// Cross-tab sync ONLY for tabs logged into the SAME account
+window.addEventListener('storage', (e) => {
+    if (!e.key) return;
+    const email = localStorage.getItem('cardbills_logged_in_user_email');
+    if (!email || !window.CardSession) return;
+    const prefix = window.CardSession.getScopedPrefix(email);
+    if (!e.key.startsWith(prefix)) return;
+    const logicalKey = e.key.slice(prefix.length);
+    if (SYNC_KEYS.includes(logicalKey)) {
+        window.dispatchEvent(new CustomEvent('data-synced', { detail: logicalKey }));
+    }
+});
