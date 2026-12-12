@@ -25,9 +25,9 @@
 
   <!-- Auth Screen -->
   <div id="authScreen"
-    style="display: none; position: fixed; inset: 0; z-index: 10000; background: linear-gradient(-45deg, #4facfe, #00f2fe, #f093fb, #f5576c); background-size: 400% 400%; animation: gradientBG 12s ease infinite; align-items: center; justify-content: center;">
+    style="display: none; position: fixed; inset: 0; z-index: 10000; padding: 14px; box-sizing: border-box; background: linear-gradient(-45deg, #4facfe, #00f2fe, #f093fb, #f5576c); background-size: 400% 400%; animation: gradientBG 12s ease infinite; align-items: center; justify-content: center;">
     <div class="auth-card"
-      style="background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15), inset 0 0 20px rgba(255, 255, 255, 0.5); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-radius: 30px; padding: 48px 40px; width: 100%; max-width: 420px; position: relative; overflow: hidden; transform: translateY(30px); opacity: 0; animation: pinFadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+      style="background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15), inset 0 0 20px rgba(255, 255, 255, 0.5); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-radius: 30px; padding: 40px 36px; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; position: relative; transform: translateY(30px); opacity: 0; animation: pinFadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
 
       <div
         style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%); border-radius: 50%; pointer-events: none;">
@@ -64,6 +64,8 @@
         <p id="authSubtitle" style="color: #475569; font-size: 1rem; margin: 0; font-weight: 500;">Sign in to your
           account</p>
       </div>
+
+      <div id="savedAccountsSection" style="display: none; margin-bottom: 20px;"></div>
 
       <form id="authForm" onsubmit="window.handleAuthSubmit(event)">
         <div class="form-group" id="authNameGroup" style="display: none; margin-bottom: 20px;">
@@ -123,8 +125,8 @@
 
   <!-- PIN Lock Screen -->
   <div id="pinLockScreen"
-    style="display: none; position: fixed; inset: 0; z-index: 9999; background: linear-gradient(-45deg, #f093fb, #f5576c, #4facfe, #00f2fe); background-size: 400% 400%; animation: gradientBG 12s ease infinite; align-items: center; justify-content: center;">
-    <div
+    style="display: none; position: fixed; inset: 0; z-index: 9999; padding: 14px; box-sizing: border-box; background: linear-gradient(-45deg, #f093fb, #f5576c, #4facfe, #00f2fe); background-size: 400% 400%; animation: gradientBG 12s ease infinite; align-items: center; justify-content: center;">
+    <div class="pin-lock-card"
       style="background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255, 255, 255, 0.4); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15), inset 0 0 20px rgba(255, 255, 255, 0.5); border-radius: 36px; padding: 48px 40px; text-align: center; width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; transform: translateY(30px); opacity: 0; animation: pinFadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; position: relative; overflow: hidden;">
 
       <div
@@ -157,6 +159,7 @@
           style="font-size: 2.2rem; font-weight: 800; color: #1e1b4b; letter-spacing: -0.5px; margin: 0 0 8px 0; text-shadow: 0 2px 4px rgba(255,255,255,0.5);">
           Maniya Enterprise</h2>
         <p style="color: #475569; font-size: 1rem; margin: 0; font-weight: 600;">Enter your PIN to unlock</p>
+        <div id="pinLockAccountEmail" style="margin-top: 10px; display: none; align-items: center; gap: 6px; background: rgba(255,255,255,0.65); color: #1e1b4b; padding: 5px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.9);"></div>
       </div>
 
       <!-- PIN dots display -->
@@ -181,7 +184,7 @@
         Incorrect PIN. Please try again.</div>
 
       <!-- Number Pad -->
-      <div
+      <div class="pin-pad-grid"
         style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; width: 100%; max-width: 280px; justify-content: center; justify-items: center; align-items: center; margin: 0 auto;">
         <button onclick="pinPadPress('1')" class="pin-btn">1</button>
         <button onclick="pinPadPress('2')" class="pin-btn">2</button>
@@ -201,6 +204,17 @@
             <line x1="18" y1="9" x2="12" y2="15"></line>
             <line x1="12" y1="9" x2="18" y2="15"></line>
           </svg>
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 24px; flex-wrap: wrap;">
+        <button type="button" onclick="window.CardSession && window.CardSession.switchTabToAuthScreen()"
+          style="background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.9); color: #1e1b4b; padding: 8px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+          Switch ID
+        </button>
+        <button type="button" onclick="window.CardSession && window.CardSession.openNewAccountTab()"
+          style="background: rgba(67,56,202,0.9); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 8px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+          + Open 2nd ID (New Tab)
         </button>
       </div>
     </div>
@@ -322,6 +336,7 @@
   </style>
 
 
+  <script src="session.js?v=1"></script>
   <script>
     // Auth & PIN Initialization Logic (Salted Hashing for Anti-Leak Protection)
     (function () {
@@ -338,24 +353,34 @@
         return 'ME_PIN_' + Math.abs(hash).toString(36) + '_' + (pin.charCodeAt(0) ^ 87) + (pin.charCodeAt(pin.length - 1) ^ 42);
       };
 
-      let savedPin = localStorage.getItem('cardbills_app_pin');
+      const isAuthUser = localStorage.getItem('cardbills_auth_user') === 'true';
+      let savedPin = isAuthUser ? localStorage.getItem('cardbills_app_pin') : null;
 
-      // Auto-set default PIN 2012 in hashed form if no PIN exists yet
-      if (!savedPin) {
-        savedPin = window.hashPin('2012');
-        localStorage.setItem('cardbills_app_pin', savedPin);
-        localStorage.setItem('cardbills_pin_enabled', 'true');
-      } else if (/^\d{4}$/.test(savedPin)) {
-        // Upgrade legacy cleartext PIN to salted hash
-        savedPin = window.hashPin(savedPin);
-        localStorage.setItem('cardbills_app_pin', savedPin);
+      // Auto-set default PIN 2012 in hashed form if authenticated and no PIN exists yet
+      if (isAuthUser) {
+        if (!savedPin) {
+          savedPin = window.hashPin('2012');
+          localStorage.setItem('cardbills_app_pin', savedPin);
+          localStorage.setItem('cardbills_pin_enabled', 'true');
+        } else if (/^\d{4}$/.test(savedPin)) {
+          // Upgrade legacy cleartext PIN to salted hash
+          savedPin = window.hashPin(savedPin);
+          localStorage.setItem('cardbills_app_pin', savedPin);
+        }
       }
 
-      const isAuthUser = localStorage.getItem('cardbills_auth_user') === 'true';
       const pinEnabled = localStorage.getItem('cardbills_pin_enabled') !== 'false'; // Default to true
 
       const authScreen = document.getElementById('authScreen');
       const lockScreen = document.getElementById('pinLockScreen');
+      const pinLockAccountEmail = document.getElementById('pinLockAccountEmail');
+      if (pinLockAccountEmail && isAuthUser) {
+        const activeEmail = localStorage.getItem('cardbills_logged_in_user_email') || '';
+        if (activeEmail) {
+          pinLockAccountEmail.textContent = activeEmail;
+          pinLockAccountEmail.style.display = 'inline-flex';
+        }
+      }
 
       if (!isAuthUser) {
         // Not logged in -> Show Auth Screen
@@ -679,13 +704,32 @@
 
         <div style="flex: 1;"></div>
         <div class="nav-divider" style="margin-top: auto;"></div>
-        <a href="#" class="nav-item" onclick="window.handleSignOut()" style="color: #fca5a5;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <a href="#" class="nav-item" onclick="window.closeMobileSidebar && window.closeMobileSidebar(); window.openNewAccountTab(); return false;" style="color: #4f46e5; font-weight: 600;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="14" height="14" rx="2"></rect>
+            <path d="M10 10h11v11H10z" fill="none"></path>
+            <line x1="15.5" y1="13" x2="15.5" y2="18"></line>
+            <line x1="13" y1="15.5" x2="18" y2="15.5"></line>
+          </svg>
+          <span>Open 2nd ID (New Tab)</span>
+        </a>
+        <a href="#" class="nav-item" onclick="window.closeMobileSidebar && window.closeMobileSidebar(); window.openAccountSwitcherModal(); return false;" style="color: #0f766e; font-weight: 600;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M16 3h5v5"></path>
+            <path d="M4 20L21 3"></path>
+            <path d="M21 16v5h-5"></path>
+            <path d="M15 15l6 6"></path>
+            <path d="M4 4l5 5"></path>
+          </svg>
+          <span>Switch Account</span>
+        </a>
+        <a href="#" class="nav-item" onclick="window.handleSignOut(); return false;" style="color: #dc2626; font-weight: 700; background: rgba(239, 68, 68, 0.08); margin-top: 4px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>
             <line x1="21" y1="12" x2="9" y2="12"></line>
           </svg>
-          Sign Out
+          <span>Sign Out</span>
         </a>
       </nav>
     </aside>
@@ -716,8 +760,22 @@
           </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <button type="button" onclick="window.navGoTo('customerBalancesSection', 'Customer Balances')" class="header-quick-pill" title="Customer Balances">
+        <div class="header-actions-group" style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+          <button type="button" id="headerAccountBtn" onclick="window.openAccountSwitcherModal()" class="header-quick-pill" style="background: #eef2ff; color: #3730a3; border-color: #c7d2fe; max-width: 170px;" title="Switch Account or Sign Out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="flex-shrink: 0;">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span id="headerAccountEmail" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Account</span>
+          </button>
+          <button type="button" onclick="window.openNewAccountTab()" class="header-quick-pill" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;" title="Open another ID in a new tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>2nd ID</span>
+          </button>
+          <button type="button" id="headerBalancesBtn" onclick="window.navGoTo('customerBalancesSection', 'Customer Balances')" class="header-quick-pill" title="Customer Balances">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
@@ -731,7 +789,7 @@
       <section id="dashboardSection" class="page-section">
         <div class="page-content" style="width: 100%; display: flex; flex-direction: column; gap: 24px;">
           <!-- Welcome header block -->
-          <div
+          <div id="dashboardWelcomeCard"
             style="background: #f9fafb; padding: 24px; border-radius: 12px; border: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; align-items: center; gap: 16px;">
               <div
@@ -4526,6 +4584,32 @@
     </div>
   </div>
 
+  <!-- Account Switcher Modal -->
+  <div id="accountSwitcherModal"
+    style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); z-index: 9500; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; border-radius: 16px; width: 100%; max-width: 440px; box-shadow: 0 25px 50px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; max-height: 85vh;">
+      <div style="padding: 18px 22px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; background: #f8fafc;">
+        <div>
+          <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: #111827;">Accounts &amp; Multi-Tab</h3>
+          <p style="margin: 3px 0 0 0; font-size: 0.8rem; color: #6b7280;">Work with multiple IDs at the same time in separate tabs</p>
+        </div>
+        <button type="button" onclick="window.closeAccountSwitcherModal()" style="background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; color: #475569; font-weight: 700;">&times;</button>
+      </div>
+      <div id="accountSwitcherBody" style="padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;"></div>
+      <div style="padding: 14px 22px; border-top: 1px solid #e5e7eb; background: #f8fafc; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" onclick="window.openNewAccountTab()" style="flex: 1; min-width: 140px; background: #4f46e5; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+          + Open Another ID (New Tab)
+        </button>
+        <button type="button" onclick="window.switchToNewAuthInTab()" style="flex: 1; min-width: 140px; background: #ffffff; color: #1f2937; border: 1px solid #d1d5db; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+          Sign in Different ID Here
+        </button>
+        <button type="button" onclick="window.handleSignOut()" style="width: 100%; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
+          Sign Out Current ID
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Mobile Bottom App Bar -->
   <nav class="mobile-bottom-nav" id="mobileBottomNav">
     <button class="bnav-item active" id="bnavDashboard" type="button" onclick="window.navGoTo('dashboardSection', 'Dashboard')">
@@ -4577,9 +4661,9 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="sync.js?v=28"></script>
+  <script src="sync.js?v=29"></script>
   <script src="reports_logic.js?v=30"></script>
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=33"></script>
 </body>
 
 </html>
