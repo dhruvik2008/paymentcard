@@ -5387,6 +5387,10 @@ function hideAuthScreen() {
 }
 
 window.handleSignOut = () => {
+    if (typeof window.closeMobileSidebar === 'function') window.closeMobileSidebar();
+    if (typeof window.closeAccountSwitcherModal === 'function') window.closeAccountSwitcherModal();
+    if (typeof window.clearAutoLockTimer === 'function') window.clearAutoLockTimer();
+
     if (window.CardSession) {
         window.CardSession.signOutCurrentAccount();
         return;
