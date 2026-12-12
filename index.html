@@ -336,7 +336,14 @@
   </style>
 
 
-  <script src="session.js?v=2"></script>
+  <script src="session.js?v=3"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) { r.update(); });
+      }).catch(function () {});
+    }
+  </script>
   <script>
     // Auth & PIN Initialization Logic (Salted Hashing for Anti-Leak Protection)
     (function () {
@@ -4665,9 +4672,9 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="sync.js?v=29"></script>
+  <script src="sync.js?v=30"></script>
   <script src="reports_logic.js?v=30"></script>
-  <script src="script.js?v=34"></script>
+  <script src="script.js?v=35"></script>
 </body>
 
 </html>
