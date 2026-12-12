@@ -336,7 +336,7 @@
   </style>
 
 
-  <script src="session.js?v=5"></script>
+  <script src="session.js?v=6"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -476,6 +476,8 @@
       // Show PIN lock screen helper
       window.showPinLockScreen = function () {
         if (!lockScreen) return;
+        if (localStorage.getItem('cardbills_auth_user') !== 'true') return;
+        if (authScreen && authScreen.style.display !== 'none') return;
         enteredPin = '';
         updatePinDots();
         const pinErr = document.getElementById('pinErrorMsg');
@@ -720,7 +722,7 @@
 
         <div style="flex: 1;"></div>
         <div class="nav-divider" style="margin-top: auto;"></div>
-        <a href="#" class="nav-item" onclick="window.closeMobileSidebar && window.closeMobileSidebar(); window.openNewAccountTab(); return false;" style="color: #4f46e5; font-weight: 600;">
+        <button type="button" class="nav-item" onclick="window.closeMobileSidebar && window.closeMobileSidebar(); window.openNewAccountTab();" style="color: #4f46e5; font-weight: 600; background: transparent; border: none; width: 100%; text-align: left; font-family: inherit;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="3" y="3" width="14" height="14" rx="2"></rect>
             <path d="M10 10h11v11H10z" fill="none"></path>
@@ -728,8 +730,8 @@
             <line x1="13" y1="15.5" x2="18" y2="15.5"></line>
           </svg>
           <span>Open 2nd ID (New Tab)</span>
-        </a>
-        <a href="#" class="nav-item" onclick="window.closeMobileSidebar && window.closeMobileSidebar(); window.openAccountSwitcherModal(); return false;" style="color: #0f766e; font-weight: 600;">
+        </button>
+        <button type="button" class="nav-item" onclick="window.closeMobileSidebar && window.closeMobileSidebar(); window.openAccountSwitcherModal();" style="color: #0f766e; font-weight: 600; background: transparent; border: none; width: 100%; text-align: left; font-family: inherit;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M16 3h5v5"></path>
             <path d="M4 20L21 3"></path>
@@ -738,15 +740,15 @@
             <path d="M4 4l5 5"></path>
           </svg>
           <span>Switch Account</span>
-        </a>
-        <a href="#" class="nav-item" onclick="window.handleSignOut(); return false;" style="color: #dc2626; font-weight: 700; background: rgba(239, 68, 68, 0.08); margin-top: 4px;">
+        </button>
+        <button type="button" class="nav-item" onclick="window.handleSignOut();" style="color: #dc2626; font-weight: 700; background: rgba(239, 68, 68, 0.08); margin-top: 4px; border: none; width: 100%; text-align: left; font-family: inherit;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>
             <line x1="21" y1="12" x2="9" y2="12"></line>
           </svg>
           <span>Sign Out</span>
-        </a>
+        </button>
       </nav>
     </aside>
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
@@ -4677,9 +4679,9 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="sync.js?v=30"></script>
+  <script src="sync.js?v=31"></script>
   <script src="reports_logic.js?v=30"></script>
-  <script src="script.js?v=37"></script>
+  <script src="script.js?v=38"></script>
 </body>
 
 </html>
