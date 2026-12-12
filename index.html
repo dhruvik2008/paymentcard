@@ -336,11 +336,22 @@
   </style>
 
 
-  <script src="session.js?v=3"></script>
+  <script src="session.js?v=4"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
-        regs.forEach(function (r) { r.update(); });
+        var hadController = !!navigator.serviceWorker.controller;
+        Promise.all(regs.map(function (r) { return r.unregister(); })).then(function (results) {
+          var p = (window.caches && caches.keys)
+            ? caches.keys().then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); })
+            : Promise.resolve();
+          p.finally(function () {
+            if (hadController && results.some(Boolean) && !sessionStorage.getItem('cardbills_sw_cleaned')) {
+              sessionStorage.setItem('cardbills_sw_cleaned', '1');
+              window.location.reload();
+            }
+          });
+        });
       }).catch(function () {});
     }
   </script>
@@ -4674,7 +4685,7 @@
   <script src="firebase.js"></script>
   <script src="sync.js?v=30"></script>
   <script src="reports_logic.js?v=30"></script>
-  <script src="script.js?v=35"></script>
+  <script src="script.js?v=36"></script>
 </body>
 
 </html>
