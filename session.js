@@ -249,24 +249,63 @@
         setTabAccount(email);
     }
 
-    function switchToAccount(email) {
-        const clean = String(email || '').trim();
-        if (!clean) return;
-        setTabAccount(clean);
-        window.location.reload();
-    }
-
-    function navigateToAuthScreen() {
-        const lockScrn = document.getElementById('pinLockScreen');
-        const authScrn = document.getElementById('authScreen');
-        if (lockScrn) lockScrn.style.display = 'none';
-        if (authScrn) authScrn.style.display = 'flex';
+    function navigateWithAccount(email) {
+        const baseUrl = window.location.href.split('?')[0].split('#')[0];
         if (window.location.protocol === 'content:') {
             window.location.reload();
             return;
         }
-        const baseUrl = window.location.href.split('?')[0].split('#')[0];
-        window.location.replace(baseUrl + '?auth=new&_t=' + Date.now());
+        window.location.replace(baseUrl + '?account=' + encodeURIComponent(email) + '&_t=' + Date.now());
+    }
+
+    function switchToAccount(email) {
+        const clean = String(email || '').trim();
+        if (!clean) return;
+        setTabAccount(clean);
+        navigateWithAccount(clean);
+    }
+
+    function showAuthScreenInPlace() {
+        if (typeof window.stopFirebaseSync === 'function') window.stopFirebaseSync();
+        if (typeof window.clearAutoLockTimer === 'function') window.clearAutoLockTimer();
+        if (typeof window.closeMobileSidebar === 'function') window.closeMobileSidebar();
+        if (typeof window.closeAccountSwitcherModal === 'function') window.closeAccountSwitcherModal();
+
+        document.title = 'Maniya Enterprise';
+
+        const lockScrn = document.getElementById('pinLockScreen');
+        const authScrn = document.getElementById('authScreen');
+        if (lockScrn) lockScrn.style.display = 'none';
+
+        const emailEl = document.getElementById('authEmail');
+        const passEl = document.getElementById('authPassword');
+        const errEl = document.getElementById('authErrorMsg');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        if (emailEl) emailEl.value = '';
+        if (passEl) passEl.value = '';
+        if (errEl) errEl.style.display = 'none';
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign In';
+        }
+
+        if (typeof window.renderSavedAccountsInAuthScreen === 'function') {
+            window.renderSavedAccountsInAuthScreen();
+        }
+
+        // Guard saved account cards briefly against mobile ghost-clicks after tapping Sign Out / Switch ID
+        const savedSec = document.getElementById('savedAccountsSection');
+        if (savedSec) {
+            savedSec.style.pointerEvents = 'none';
+            setTimeout(() => {
+                savedSec.style.pointerEvents = 'auto';
+            }, 400);
+        }
+
+        if (authScrn) {
+            authScrn.style.opacity = '1';
+            authScrn.style.display = 'flex';
+        }
     }
 
     function switchTabToAuthScreen() {
@@ -275,13 +314,13 @@
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
         sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
-        navigateToAuthScreen();
+        showAuthScreenInPlace();
     }
 
     function openNewAccountTab(targetEmail) {
         const baseUrl = window.location.href.split('?')[0].split('#')[0];
         const url = targetEmail
-            ? (baseUrl + '?account=' + encodeURIComponent(targetEmail))
+            ? (baseUrl + '?account=' + encodeURIComponent(targetEmail) + '&_t=' + Date.now())
             : (baseUrl + '?auth=new&_t=' + Date.now());
         window.open(url, '_blank');
     }
@@ -297,7 +336,7 @@
         sessionStorage.removeItem(TAB_AUTH_KEY);
         sessionStorage.removeItem(TAB_HANDLED_PARAM_KEY);
         sessionStorage.setItem(TAB_FORCE_AUTH_KEY, 'true');
-        navigateToAuthScreen();
+        showAuthScreenInPlace();
     }
 
     // Patch localStorage methods so all existing app scripts read/write scoped to THIS tab's active account
@@ -372,6 +411,7 @@
         removeSavedAccount,
         clearAccountCache,
         loginTab,
+        navigateWithAccount,
         switchToAccount,
         switchTabToAuthScreen,
         openNewAccountTab,
