@@ -7,6 +7,20 @@ const originalSetItem = localStorage.setItem.bind(localStorage);
 const PRIMITIVE_SYNC_KEYS = ['cardbills_app_pin', 'cardbills_pin_enabled', 'cardbills_pin_last_changed'];
 const SYNC_KEYS = ['cardbills_customers', 'cardbills_transactions', 'cardbills_ledger_entries', 'cardbills_portals', 'cardbills_pdf_settings', 'cardbills_expenses', 'cardbills_extra_profit', 'cardbills_udhar', ...PRIMITIVE_SYNC_KEYS];
 const firebaseSyncedKeys = new Set(); // Track which keys have finished initial sync
+let activeSyncUnsubs = [];
+
+window.stopFirebaseSync = function () {
+    activeSyncUnsubs.forEach(fn => {
+        try { if (typeof fn === 'function') fn(); } catch (e) {}
+    });
+    activeSyncUnsubs = [];
+    firebaseSyncedKeys.clear();
+};
+
+window.restartFirebaseSync = function () {
+    window.stopFirebaseSync();
+    if (typeof startSync === 'function') startSync();
+};
 
 localStorage.setItem = function (key, value) {
     originalSetItem(key, value);
@@ -48,7 +62,7 @@ function startSync() {
 
     SYNC_KEYS.forEach(key => {
         const firebasePath = 'users/' + encodedEmail + '/' + key;
-        window.firebaseDB.listen(firebasePath, (data) => {
+        const unsub = window.firebaseDB.listen(firebasePath, (data) => {
             if (data !== null) {
                 if (PRIMITIVE_SYNC_KEYS.includes(key)) {
                     originalSetItem(key, String(data));
@@ -116,6 +130,7 @@ function startSync() {
             // Notify the app that data has been synced
             window.dispatchEvent(new CustomEvent('data-synced', { detail: key }));
         });
+        if (typeof unsub === 'function') activeSyncUnsubs.push(unsub);
     });
 }
 
