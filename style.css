@@ -1690,6 +1690,208 @@ body {
     padding: 12px 16px !important;
   }
 
+  /* Create Entry Wizard Section & Add Ledger Entry on Phone */
+  #wizardSection .wizard-page-content {
+    padding: 10px 10px 92px 10px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #wizardSection .wizard-container {
+    height: auto !important;
+    min-height: 0 !important;
+    border-radius: 14px !important;
+    overflow: visible !important;
+  }
+
+  #wizardSection .wizard-header {
+    padding: 14px 12px !important;
+  }
+
+  .wizard-header-top {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .wizard-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .wizard-header-actions button {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 8px !important;
+    font-size: 0.85rem !important;
+  }
+
+  #wizardSection .wizard-progress {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+  }
+
+  #wizardSection .wizard-progress .progress-line-container {
+    display: none !important;
+  }
+
+  #wizardSection .progress-step {
+    font-size: 0.76rem !important;
+    padding: 6px 8px !important;
+    border-radius: 8px;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0;
+    justify-content: flex-start;
+  }
+
+  #wizardSection .progress-step.active {
+    background: #eef2ff !important;
+    border-color: #c7d2fe;
+  }
+
+  #wizardSection .wizard-body {
+    padding: 14px 12px 24px 12px !important;
+    overflow: visible !important;
+  }
+
+  .wizard-step1-grid {
+    flex-direction: column !important;
+    gap: 16px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .wizard-bill-group {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .wizard-view-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .wizard-view-head button {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 14px !important;
+  }
+
+  .wizard-summary-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    padding: 12px 8px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .wizard-summary-bar > div > div:first-child {
+    font-size: 0.7rem !important;
+    margin-bottom: 4px !important;
+  }
+
+  .wizard-summary-bar > div > div:last-child {
+    font-size: 0.92rem !important;
+    word-break: break-word;
+  }
+
+  .wizard-section-card {
+    padding: 12px 10px !important;
+  }
+
+  .wizard-payment-row {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    gap: 14px 10px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 14px 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .wizard-payment-row .wizard-span-full {
+    grid-column: 1 / -1 !important;
+  }
+
+  .wizard-payment-row .wizard-date-field {
+    min-width: 0;
+  }
+
+  .wizard-debit-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 14px 10px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .wizard-debit-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 14px 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .wizard-debit-grid > .form-group,
+  #wizardSection .form-group,
+  #wizardSection .input-with-icon,
+  #wizardSection .input-with-icon input {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #wizardSection .input-with-icon {
+    padding: 0 10px !important;
+  }
+
+  #wizardSection .input-with-icon svg {
+    margin-right: 6px !important;
+  }
+
+  .wizard-debit-desc-row {
+    gap: 8px !important;
+  }
+
+  .wizard-del-btn {
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    border-radius: 8px !important;
+    padding: 10px !important;
+    color: #dc2626 !important;
+  }
+
+  .wizard-review-card {
+    padding: 14px 12px !important;
+  }
+
+  .wizard-review-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Prevent iOS/Android auto-zoom and cramped typing on phone forms */
+  #wizardSection input,
+  #wizardSection select,
+  #addLedgerEntrySection input,
+  #addLedgerEntrySection select {
+    font-size: 16px !important;
+  }
+
+  .gl-card {
+    padding: 16px 12px !important;
+  }
+
+  .gl-form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
   .card-row {
     flex-direction: column !important;
     gap: 10px !important;
