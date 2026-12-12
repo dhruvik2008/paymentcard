@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
@@ -1406,7 +1406,7 @@
         </div>
 
         <div class="page-content" style="background: transparent; padding: 0;">
-          <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 32px;">
+          <div class="gl-card" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 32px;">
             <form id="glAddEntryForm">
 
               <!-- Transaction Details -->
@@ -1422,7 +1422,7 @@
                   </svg>
                   Transaction Details
                 </h3>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="gl-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                   <div class="form-group" style="position: relative;">
                     <label
                       style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6366f1; font-weight: 500; z-index: 1;">Entry
@@ -1467,7 +1467,7 @@
                   </svg>
                   Category Details
                 </h3>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                <div class="gl-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
                   <div class="form-group" style="position: relative;">
                     <label
                       style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Category</label>
@@ -1955,17 +1955,17 @@
 
       <!-- Unified Transaction Entry Wizard Section -->
       <section id="wizardSection" class="page-section" style="display: none; flex-direction: column; min-height: 0;">
-        <div class="page-content"
+        <div class="page-content wizard-page-content"
           style="display: flex; flex-direction: column; flex: 1; overflow: hidden; min-height: 0; padding: 24px;">
           <div class="wizard-container"
             style="background: white; width: 100%; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-direction: column; flex: 1; min-height: 0;">
             <div class="wizard-header">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+              <div class="wizard-header-top" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <div class="wizard-title"
                   style="border-left: 3px solid #111827; padding-left: 12px; font-size: 1.1rem; color: #111827; font-weight: 600;">
                   Unified Transaction Entry
                 </div>
-                <div style="display: flex; gap: 8px; align-items: center;">
+                <div class="wizard-header-actions" style="display: flex; gap: 8px; align-items: center;">
                   <button class="btn btn-outline" id="wizardBackBtn"
                     style="color: #9ca3af; border-color: #f3f4f6; background: white; pointer-events: none; display: flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 0.85rem;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
@@ -2011,7 +2011,7 @@
             <div class="wizard-body">
               <!-- Step 1 View -->
               <div id="wizardView1">
-                <div style="display: flex; gap: 24px; margin-bottom: 24px; margin-top: 8px;">
+                <div class="wizard-step1-grid" style="display: flex; gap: 24px; margin-bottom: 24px; margin-top: 8px;">
                   <div class="form-group" style="flex: 1; position: relative;">
                     <label
                       style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Customer
@@ -2033,7 +2033,7 @@
                   </div>
                 </div>
 
-                <div class="form-group" style="max-width: 50%; position: relative; margin-top: 12px;">
+                <div class="form-group wizard-bill-group" style="max-width: 50%; position: relative; margin-top: 12px;">
                   <label
                     style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6366f1; font-weight: 500; z-index: 1;">Total
                     Bill Amount (Optional)</label>
@@ -2065,7 +2065,7 @@
 
               <!-- Step 2 View -->
               <div id="wizardView2" style="display: none;">
-                <div
+                <div class="wizard-view-head"
                   style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
                   <div>
                     <h3 style="margin-bottom: 4px; font-weight: 500; color: #111827; font-size: 1.25rem;">Payment
@@ -2083,7 +2083,7 @@
                   </button>
                 </div>
 
-                <div
+                <div class="wizard-summary-bar"
                   style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 24px; display: flex; justify-content: space-around; margin-bottom: 24px;">
                   <div style="text-align: center;">
                     <div style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Total Bill Amount</div>
@@ -2102,7 +2102,7 @@
                   </div>
                 </div>
 
-                <div style="border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px;">
+                <div class="wizard-section-card" style="border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px;">
                   <h4 style="margin-bottom: 16px; font-weight: 600; color: #111827; font-size: 1.05rem;"
                     id="paymentEntriesTitle">Payment Entries (0)</h4>
 
@@ -2117,7 +2117,7 @@
 
               <!-- Step 3 View -->
               <div id="wizardView3" style="display: none;">
-                <div
+                <div class="wizard-view-head"
                   style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
                   <div>
                     <h3 style="margin-bottom: 4px; font-weight: 500; color: #111827; font-size: 1.25rem;">Debit Entries
@@ -2134,7 +2134,7 @@
                   </button>
                 </div>
 
-                <div
+                <div class="wizard-summary-bar"
                   style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 24px; display: flex; justify-content: space-around; margin-bottom: 24px;">
                   <div style="text-align: center;">
                     <div style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Total Bill Amount</div>
@@ -2153,7 +2153,7 @@
                   </div>
                 </div>
 
-                <div style="border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px;">
+                <div class="wizard-section-card" style="border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px;">
                   <h4 style="margin-bottom: 16px; font-weight: 600; color: #111827; font-size: 1.05rem;"
                     id="debitEntriesTitle">Debit Entries (0)</h4>
 
@@ -2169,8 +2169,8 @@
               <!-- Step 4 View -->
               <div id="wizardView4" style="display: none;">
                 <h3 style="margin-bottom: 24px; font-weight: 500; color: #374151;">Review & Submit</h3>
-                <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px;">
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="wizard-review-card" style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px;">
+                  <div class="wizard-review-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div>
                       <span style="color: #6b7280; font-size: 0.85rem;">Customer</span>
                       <div id="summaryCustomer" style="font-weight: 500; color: #1f2937; margin-top: 4px;">-</div>
@@ -4681,7 +4681,7 @@
   <script src="firebase.js"></script>
   <script src="sync.js?v=31"></script>
   <script src="reports_logic.js?v=30"></script>
-  <script src="script.js?v=38"></script>
+  <script src="script.js?v=39"></script>
 </body>
 
 </html>
